@@ -26,29 +26,48 @@
 
 ---
 
-## ✅ 适用条件
+## ✅ 安装依赖与前置条件
 
-在刷入前，请先确认你的设备满足以下条件：
+在安装本模块前，请务必先完成以下准备工作：
 
-1. **系统版本**：MIUI 14，Android 13（`SDK 33`）。已在 **小米 12（`cupid`，MIUI `V14.0.10.0.TLCCNXM`）** 完整实测通过。
-2. **设备类型**：本身**无焊载硬件 eSIM** 的国行/非 eSIM 机型（`ro.vendor.miui.support_esim` 未设置或为 `false`；如原厂已有硬件 eSIM，安装脚本会自动中止以防冲突）。
-3. **Root 环境**：
-   - **KernelSU**（需启用可挂载 `/product` 分区的方案，如 `meta-overlayfs`）；或
-   - **Magisk**。
-4. **卡槽位置（重要）**：请将 eSTKme / 9eSIM 等可插拔 eUICC 实体卡插在 **SIM 卡槽 2（`slotId=1`）**，MIUI 原生 LPA 默认对接卡槽 2 的 OMAPI / APDU 通道。
+1. **已解锁 Bootloader 并获取 Root 权限（必需）**：
+   - 推荐使用 **KernelSU**（或 **Magisk**）；
+   - **不需要**安装 LSPosed / Zygisk（本方案零 Xposed Hook）。
+2. **KernelSU 用户必须先安装 `meta-overlayfs` 元模块（关键依赖）**：
+   - 新版 KernelSU 默认不内置 systemless 文件挂载能力，必须安装官方 **`meta-overlayfs`**（Metamodule）才能将本模块内的 `/product/priv-app`、`/product/overlay` 与权限 XML 挂载进系统；
+   - 下载地址：[KernelSU Releases](https://github.com/tiann/KernelSU/releases)（下载对应的 `meta-overlayfs.zip`）；
+   - 如果你使用的是 **Magisk**，自带挂载机制，**无需**额外安装 `meta-overlayfs`。
+3. **系统与机型要求**：
+   - **MIUI 14 / Android 13（`SDK 33`）**，已在 **小米 12（`cupid`，MIUI `V14.0.10.0.TLCCNXM`）** 完整实测通过；
+   - 本身**无焊载硬件 eSIM** 的国行/非 eSIM 机型（`ro.vendor.miui.support_esim` 未设置或为 `false`；如原厂自带硬件 eSIM，安装脚本会自动中止以防冲突）。
+4. **硬件与卡槽位置（重要）**：
+   - 准备一张可插拔 eUICC 实体卡（如 **eSTKme G1**、9eSIM 等），并务必插在 **SIM 卡槽 2（`slotId=1`）**（MIUI 原生 LPA 默认只访问卡槽 2 的 OMAPI / APDU 通道；卡槽 1 可插普通实体卡，也可空置单卡使用）。
 
 ---
 
-## 🚀 安装步骤
+## 🚀 安装方式
 
-1. 点击上方直链下载 `miui14-native-esim-v1.0.2.zip` 到手机。
-2. 打开 **KernelSU 管理器**（或 Magisk）→ **模块** → **安装**，选择刚下载的 zip 包。
-   - 若之前装过 `miui14_esim_enhanced` 或 `miui_native_lpa_lab`，安装脚本会自动帮你停用，避免多 LPA 冲突。
-3. 安装完成后，请执行一次 **完整冷重启**（不要用“软重启 / 快速重启”，否则 overlayfs 挂载不会生效）。
-4. 重启完成后，可通过以下任意入口直接进入原生 eSIM 管理：
-   - **设置 → 双卡与移动网络 → 管理eSIM卡**（单卡/双卡均常驻显示，即使拔掉卡槽 1 也能直接打开！）
-   - **下拉控制中心 → 编辑快捷开关 → 添加「管理 eSIM」**（随时一键直达）
-   - 双卡状态下，原有 **设置 → 双卡与移动网络 → SIM 卡 2 → 管理eSIM卡** 也照常保留。
+### 第 1 步：完成 Root 并装好挂载模块
+- 确保手机已完成 **Root**（KernelSU 或 Magisk 管理器已正常工作）。
+- **KernelSU 用户**：先在 KernelSU 管理器 → **模块** → **安装**，刷入 **`meta-overlayfs.zip`** 并重启一次，确认 `meta-overlayfs` 在模块列表中处于**已启用**状态。
+- **Magisk 用户**：跳过此步。
+
+### 第 2 步：插卡到 SIM 卡槽 2
+- 将可插拔 eUICC 实体卡（如 eSTKme G1）插入 **SIM 卡槽 2**（支持单卡只插卡槽 2，也支持双卡）。
+
+### 第 3 步：下载并刷入本模块
+1. 点击上方直链下载最新版 `miui14-native-esim-v1.0.2.zip` 到手机；
+2. 打开 **KernelSU 管理器**（或 Magisk）→ **模块** → **安装**，选择刚下载的 zip 包刷入；
+   - 若此前装过 `miui14_esim_enhanced` 或 `miui_native_lpa_lab`，安装脚本会自动帮你停用，避免多 LPA 冲突。
+
+### 第 4 步：完整冷重启（必做）
+- 刷完后请执行一次 **完整关机/重启**（**不要**使用“软重启 / 快速重启”，否则 `meta-overlayfs` 不会重新挂载 `/product` 分区）。
+
+### 第 5 步：打开原生 eSIM 管理
+重启完成后，可通过以下任意入口直接进入 MIUI 原生 eSIM 管理界面：
+- **入口 1（推荐，单卡/双卡均常驻）**：**设置 → 双卡与移动网络 → 管理eSIM卡**
+- **入口 2（一键直达）**：**下拉控制中心 → 点击编辑 → 添加「管理 eSIM」快捷开关**
+- **入口 3（双卡时自动保留）**：**设置 → 双卡与移动网络 → SIM 卡 2 → 管理eSIM卡**
 
 ---
 
@@ -58,7 +77,7 @@
 
 | 运营商提供的安装方式 | 正确操作方法 |
 | :--- | :--- |
-| **裸 `LPA:1$...` 二维码**（最常见，如邮件发的二维码图片） | 进入 **设置 → 双卡与移动网络 → SIM 卡 2 → 管理eSIM卡 → 添加 eSIM 套餐**，直接扫二维码或点右上角从相册选图 |
+| **裸 `LPA:1$...` 二维码**（最常见，如邮件发的二维码图片） | 进入 **设置 → 双卡与移动网络 → 管理eSIM卡 → 添加 eSIM 套餐**，直接扫二维码或点右上角从相册选图 |
 | **Android 通用安装链接**（`https://esimsetup.android.com/...`） | 用 **Google 智能镜头 / 浏览器 / 微信** 扫码或点击链接，会自动跳过浏览器直达 MIUI 原生安装页 |
 | **第三方 eSIM App 内“一键安装 / Direct Install”** | 直接在运营商 App 内点击安装，系统会自动通过原生 `EuiccManager` 或桥接组件拉起 MIUI 原生激活流程 |
 
