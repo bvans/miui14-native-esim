@@ -5,4 +5,12 @@
     <string name="esim_inactive_message">未激活eSIM卡</string>
     <string name="esim_inactive_notification_message">未检测到SIM卡，点击激活eSIM卡</string>
     <string name="esim_inactive_settings_title">双卡和移动网络</string>
+
+    <string name="sim_service_setting">小米上网服务</string>
+    <string name="mi_mobile_settings_title">小米移动</string>
+    <string name="mi_mobile_settings_summary">小米自营特惠流量卡</string>
+    <string name="mi_sim_settings_title">一元流量</string>
+    <string name="mi_sim_settings_summary">无需SIM卡即可使用数据流量</string>
+    <string name="sim_roaming_settings_title">全球上网</string>
+    <string name="sim_roaming_settings_summary">可信赖的国际漫游上网服务</string>
 </resources>

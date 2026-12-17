@@ -106,9 +106,14 @@ jobs:
           # 1. Verify bridge APK metadata
           "$BUILD_TOOLS/aapt2" dump badging bridge/build/MiuiEsimBridge.apk | grep -q "package: name='io.github.bvans.miuiesimbridge'"
 
-          # 2. Verify RRO overlay contains Chinese localization strings
+          # 2. Verify RRO overlay contains Chinese localization strings and sim_service XML entry
           "$BUILD_TOOLS/aapt2" dump resources overlay/build/MiuiTeleServiceEsimZhOverlay.apk | grep -q "enter_esim_manager"
           "$BUILD_TOOLS/aapt2" dump resources overlay/build/MiuiTeleServiceEsimZhOverlay.apk | grep -q "管理eSIM卡"
+          "$BUILD_TOOLS/aapt2" dump resources overlay/build/MiuiTeleServiceEsimZhOverlay.apk | grep -q "xml/sim_service"
+          "$BUILD_TOOLS/aapt2" dump xmltree overlay/build/MiuiTeleServiceEsimZhOverlay.apk --file res/xml/sim_service.xml | grep -q "com.miui.euicc.ui.main.MainActivity"
+
+          # 2b. Verify Quick Settings tile is declared in bridge manifest
+          "$BUILD_TOOLS/aapt2" dump xmltree bridge/build/MiuiEsimBridge.apk --file AndroidManifest.xml | grep -q "ManageEsimTileService"
 
           # 3. Verify zip contains all expected module files
           ZIP_FILE="dist/miui14-native-esim-${MODULE_VERSION}.zip"
@@ -158,7 +163,8 @@ jobs:
 
           ### Highlights
           - Official unmodified \`MIUIEsimLPA.apk\` v1.5.7 (\`com.miui.euicc\`)
-          - Zero-UI Companion Bridge (\`io.github.bvans.miuiesimbridge\`) for \`esimsetup.android.com\`, \`esimsetup.apple.com\`, \`lpa:\`, and \`START_EUICC_ACTIVATION\`
+          - Native **「设置 → 双卡与移动网络 → 管理eSIM卡」** entry via static RRO overlay (works even when SIM1 is absent or after SIM tray hot-swap!)
+          - Quick Settings Tile (**「管理 eSIM」**) + Zero-UI Companion Bridge (\`io.github.bvans.miuiesimbridge\`) for \`esimsetup.android.com\`, \`esimsetup.apple.com\`, \`lpa:\`, and \`START_EUICC_ACTIVATION\`
           - Static RRO Chinese localization overlay for MIUI 14 \`TeleService\` Branch-B menus
           - Safe boot-time setup & automatic App Links routing (no Xposed, no \`ro.vendor.miui.support_esim\`)
           EOF

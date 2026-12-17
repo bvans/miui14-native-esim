@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">eSIM 安装桥接</string>
+    <string name="qs_tile_esim_label">管理 eSIM</string>
     <string name="toast_esim_not_ready">MIUI 原生 eSIM 服务尚未就绪</string>
     <string name="toast_launch_failed">无法启动 MIUI 原生 eSIM 安装界面</string>
     <string name="toast_invalid_code">无效的 eSIM 激活链接</string>

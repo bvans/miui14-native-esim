@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.bvans.miuiesimbridge"
-    android:versionCode="1"
-    android:versionName="1.0.0">
+    android:versionCode="2"
+    android:versionName="1.0.2">
 
     <uses-sdk
         android:minSdkVersion="33"
@@ -12,6 +12,7 @@
 
     <queries>
         <package android:name="com.miui.euicc" />
+        <package android:name="com.android.phone" />
     </queries>
 
     <application
@@ -75,5 +76,24 @@
                 <category android:name="android.service.euicc.category.EUICC_UI" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".ManageEsimTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_qs_esim"
+            android:label="@string/qs_tile_esim_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="false" />
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="false" />
+        </service>
     </application>
 </manifest>

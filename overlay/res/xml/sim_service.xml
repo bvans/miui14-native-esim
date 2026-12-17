@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory
+        android:title="@string/sim_service_setting"
+        android:key="sim_service">
+        <PreferenceScreen
+            android:title="@string/mi_mobile_settings_title"
+            android:key="pref_mi_mobile_key"
+            android:summary="@string/mi_mobile_settings_summary" />
+        <PreferenceScreen
+            android:title="@string/mi_sim_settings_title"
+            android:key="pref_mi_sim_key"
+            android:summary="@string/mi_sim_settings_summary">
+            <intent
+                android:targetPackage="com.miui.virtualsim"
+                android:action="com.miui.misim.ACTION_ROUTER"
+                android:targetClass="com.miui.mimobile.ui.MmRouterActivity" />
+        </PreferenceScreen>
+        <PreferenceScreen
+            android:title="@string/sim_roaming_settings_title"
+            android:key="pref_sim_roaming_key"
+            android:summary="@string/sim_roaming_settings_summary">
+            <intent
+                android:targetPackage="com.miui.virtualsim"
+                android:action="com.miui.virtualsim.action.OPEN_APP"
+                android:targetClass="com.miui.virtualsim.ui.MainActivity" />
+        </PreferenceScreen>
+    </PreferenceCategory>
+
+    <!--
+        Always-visible native eSIM manager entry inside MobileNetworkSettings.
+        Runs in com.android.phone (which holds BIND_EUICC_SERVICE), so it opens
+        MIUIEsimLPA directly even when SIM1 is absent or EID failed after hot-swap.
+    -->
+    <PreferenceCategory
+        android:key="miui_native_esim_category"
+        android:order="95">
+        <PreferenceScreen
+            android:persistent="false"
+            android:title="@string/enter_esim_manager"
+            android:key="miui_native_esim_entry">
+            <intent
+                android:action="android.service.euicc.action.MANAGE_EMBEDDED_SUBSCRIPTIONS"
+                android:targetPackage="com.miui.euicc"
+                android:targetClass="com.miui.euicc.ui.main.MainActivity" />
+        </PreferenceScreen>
+    </PreferenceCategory>
+</PreferenceScreen>
