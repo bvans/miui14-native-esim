@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">eSIM Provisioning Bridge</string>
+    <string name="toast_esim_not_ready">MIUI native eSIM is not enabled yet</string>
+    <string name="toast_launch_failed">Unable to open MIUI eSIM installer</string>
+    <string name="toast_invalid_code">Invalid eSIM activation link</string>
+</resources>

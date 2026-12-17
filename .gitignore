@@ -1,0 +1,23 @@
+# Build artifacts
+build/
+dist/
+bridge/build/
+overlay/build/
+
+# Signing keystores and secrets (never commit!)
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+.env
+.env.*
+
+# Editor / OS junk
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+*.swp
+*~

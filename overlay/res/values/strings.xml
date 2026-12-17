@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="enter_esim_manager">Manage eSIM</string>
+    <string name="esim_goto_active">Activate</string>
+    <string name="esim_inactive_message">Inactive eSIM</string>
+    <string name="esim_inactive_notification_message">No SIM card detected. Tap to activate eSIM.</string>
+    <string name="esim_inactive_settings_title">Dual SIM &amp; mobile networks</string>
+</resources>

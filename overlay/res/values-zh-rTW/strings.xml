@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="enter_esim_manager">管理eSIM卡</string>
+    <string name="esim_goto_active">去啟用</string>
+    <string name="esim_inactive_message">未啟用eSIM卡</string>
+    <string name="esim_inactive_notification_message">未偵測到SIM卡，輕觸以啟用eSIM卡</string>
+    <string name="esim_inactive_settings_title">雙卡與行動網路</string>
+</resources>

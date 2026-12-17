@@ -1,0 +1,173 @@
+name: Build Module
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      version_override:
+        description: "Optional version label override (e.g. v1.0.2-rc1)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build & Verify KernelSU/Magisk Module
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Lint shell scripts
+        run: |
+          shellcheck -S warning \
+            build.sh \
+            scripts/common.sh \
+            bridge/build.sh \
+            overlay/build.sh
+          shellcheck -S warning -s sh \
+            module/service.sh \
+            module/link-route.sh \
+            module/action.sh \
+            module/uninstall.sh
+          # customize.sh uses KernelSU/Magisk runtime helpers (ui_print, abort, set_perm, MODPATH, SKIPUNZIP)
+          shellcheck -S warning -s sh -e SC2034,SC2154 module/customize.sh
+
+      - name: Ensure Android SDK (API >= 33)
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          if ! ls "$SDK"/platforms/android-3*/android.jar >/dev/null 2>&1; then
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
+          fi
+
+      - name: Prepare signing keystore (if configured)
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -n "$SIGNING_KEYSTORE_BASE64" ]; then
+            KS_FILE="${RUNNER_TEMP}/release.jks"
+            printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$KS_FILE"
+            echo "KEYSTORE_PATH=$KS_FILE" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=$SIGNING_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=$SIGNING_KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=${SIGNING_KEY_PASSWORD:-$SIGNING_KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
+            echo "Using repository release signing keystore."
+          else
+            echo "No signing secrets configured; using ephemeral signing keystore."
+          fi
+
+      - name: Resolve build version
+        id: ver
+        run: |
+          if [ -n "${{ github.event.inputs.version_override }}" ]; then
+            VERSION="${{ github.event.inputs.version_override }}"
+          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME}"
+          else
+            PROP_VER="$(awk -F= '/^version=/{print $2; exit}' module/module.prop)"
+            SHORT_SHA="$(git rev-parse --short HEAD)"
+            VERSION="${PROP_VER}-${SHORT_SHA}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "MODULE_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Build version: $VERSION"
+
+      - name: Build APKs and package module zip
+        run: |
+          chmod +x build.sh bridge/build.sh overlay/build.sh
+          ./build.sh
+
+      - name: Verify built APKs and module zip structure
+        run: |
+          source scripts/common.sh
+          detect_android_sdk
+
+          # 1. Verify bridge APK metadata
+          "$BUILD_TOOLS/aapt2" dump badging bridge/build/MiuiEsimBridge.apk | grep -q "package: name='io.github.bvans.miuiesimbridge'"
+
+          # 2. Verify RRO overlay contains Chinese localization strings
+          "$BUILD_TOOLS/aapt2" dump resources overlay/build/MiuiTeleServiceEsimZhOverlay.apk | grep -q "enter_esim_manager"
+          "$BUILD_TOOLS/aapt2" dump resources overlay/build/MiuiTeleServiceEsimZhOverlay.apk | grep -q "管理eSIM卡"
+
+          # 3. Verify zip contains all expected module files
+          ZIP_FILE="dist/miui14-native-esim-${MODULE_VERSION}.zip"
+          LIST="$(unzip -Z1 "$ZIP_FILE")"
+          for required in \
+            module.prop \
+            customize.sh \
+            service.sh \
+            link-route.sh \
+            action.sh \
+            uninstall.sh \
+            system/product/etc/permissions/android.hardware.telephony.euicc.xml \
+            system/product/etc/permissions/privapp-permissions-euicc.xml \
+            system/product/priv-app/MIUIEsimLPA/MIUIEsimLPA.apk \
+            system/product/priv-app/MiuiEsimBridge/MiuiEsimBridge.apk \
+            system/product/overlay/MiuiTeleServiceEsimZhOverlay.apk; do
+            echo "$LIST" | grep -qx "$required" || { echo "MISSING from zip: $required" >&2; exit 1; }
+          done
+
+          (cd dist && sha256sum -c "miui14-native-esim-${MODULE_VERSION}.zip.sha256")
+          echo "All build verification checks passed."
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: miui14-native-esim-${{ steps.ver.outputs.version }}
+          path: |
+            dist/miui14-native-esim-*.zip
+            dist/miui14-native-esim-*.zip.sha256
+          if-no-files-found: error
+
+      - name: Publish GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          ZIP_FILE="dist/miui14-native-esim-${MODULE_VERSION}.zip"
+          SHA_FILE="${ZIP_FILE}.sha256"
+          SHA_VALUE="$(awk '{print $1}' "$SHA_FILE")"
+
+          NOTES="$(cat <<EOF
+          ## MIUI 14 Native eSIM ${TAG}
+
+          ### Package SHA-256
+          \`${SHA_VALUE}\`
+
+          ### Highlights
+          - Official unmodified \`MIUIEsimLPA.apk\` v1.5.7 (\`com.miui.euicc\`)
+          - Zero-UI Companion Bridge (\`io.github.bvans.miuiesimbridge\`) for \`esimsetup.android.com\`, \`esimsetup.apple.com\`, \`lpa:\`, and \`START_EUICC_ACTIVATION\`
+          - Static RRO Chinese localization overlay for MIUI 14 \`TeleService\` Branch-B menus
+          - Safe boot-time setup & automatic App Links routing (no Xposed, no \`ro.vendor.miui.support_esim\`)
+          EOF
+          )"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP_FILE" "$SHA_FILE" --clobber
+          else
+            gh release create "$TAG" "$ZIP_FILE" "$SHA_FILE" \
+              --title "MIUI 14 Native eSIM ${TAG}" \
+              --notes "$NOTES"
+          fi
