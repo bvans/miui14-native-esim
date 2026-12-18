@@ -17,10 +17,10 @@
 
 > 打开本页直接点下面链接即可下载最新可刷入的 KernelSU / Magisk 模块包：
 
-- **📦 最新版直链下载（`v1.0.2`）**：
-  👉 [miui14-native-esim-v1.0.2.zip](https://github.com/bvans/miui14-native-esim/releases/download/v1.0.2/miui14-native-esim-v1.0.2.zip)
+- **📦 最新版直链下载（`v1.0.3`）**：
+  👉 [miui14-native-esim-v1.0.3.zip](https://github.com/bvans/miui14-native-esim/releases/download/v1.0.3/miui14-native-esim-v1.0.3.zip)
 - **🔍 校验文件（SHA-256）**：
-  [miui14-native-esim-v1.0.2.zip.sha256](https://github.com/bvans/miui14-native-esim/releases/download/v1.0.2/miui14-native-esim-v1.0.2.zip.sha256)
+  [miui14-native-esim-v1.0.3.zip.sha256](https://github.com/bvans/miui14-native-esim/releases/download/v1.0.3/miui14-native-esim-v1.0.3.zip.sha256)
 - **🏷️ 所有历史版本 / 始终获取最新版**：
   [GitHub Releases 最新版页面](https://github.com/bvans/miui14-native-esim/releases/latest)
 
@@ -56,7 +56,7 @@
 - 将可插拔 eUICC 实体卡（如 eSTKme G1）插入 **SIM 卡槽 2**（支持单卡只插卡槽 2，也支持双卡）。
 
 ### 第 3 步：下载并刷入本模块
-1. 点击上方直链下载最新版 `miui14-native-esim-v1.0.2.zip` 到手机；
+1. 点击上方直链下载最新版 `miui14-native-esim-v1.0.3.zip` 到手机；
 2. 打开 **KernelSU 管理器**（或 Magisk）→ **模块** → **安装**，选择刚下载的 zip 包刷入；
    - 若此前装过 `miui14_esim_enhanced` 或 `miui_native_lpa_lab`，安装脚本会自动帮你停用，避免多 LPA 冲突。
 
@@ -108,12 +108,12 @@
 
 ## 🔧 技术架构一览
 
-1. **官方未修改 MIUI LPA (`com.miui.euicc` v1.5.7)**
+1. **官方未修改 MIUI LPA (`com.miui.euicc` v4.0.2.1)**
    - 挂载 `/product/etc/permissions/android.hardware.telephony.euicc.xml` 与 `privapp-permissions-euicc.xml`；
-   - 挂载官方原版小米签名 `MIUIEsimLPA.apk`（`sha256: 54956c901fef64932341dbd8251eec07d71b8228f716dcfb4559c4aa2e596d3d`），读写 Profile 全程走官方原生 OMAPI/APDU 链路，无中间代理；
+   - 挂载官方原版小米签名 `MIUIEsimLPA.apk` v4.0.2.1（`sha256: 11a8c7f15a3b88b88d184d7a45aed2c7d88f265f1c3620a0b824e20af4d8d622`，内置 OkHttp 3.9.0，解决旧版 v1.5.7 的 HTTP/2 `2300 / 1010` 报错与 SM-DP+ 证书/SVN 兼容问题），读写 Profile 全程走官方原生 OMAPI/APDU 链路，无中间代理；
    - 绝不触碰 `ro.vendor.miui.support_esim`，让 `TeleService` 停留在安全的 `miui.telephony.EsimManager` 分支。
 2. **零界面轻量桥接器与快捷开关 (`MiuiEsimBridge.apk`)**
-   - 作为 `/product/priv-app/MiuiEsimBridge/` 特权组件，补齐 `MIUIEsimLPA` v1.5.7 缺失的 `START_EUICC_ACTIVATION` 标准动作，并承接 `esimsetup.android.com` / `esimsetup.apple.com` / `lpa:` 链接，透明转发至 MIUI 原生 `ActiveStatusActivity` 或 `CaptureActivity`；
+   - 作为 `/product/priv-app/MiuiEsimBridge/` 特权组件，补齐 `MIUIEsimLPA` 缺失的 `START_EUICC_ACTIVATION` 标准动作，并承接 `esimsetup.android.com` / `esimsetup.apple.com` / `lpa:` 链接，透明转发至 MIUI 原生 `ActiveStatusActivity` 或 `CaptureActivity`；
    - 提供下拉控制中心 **「管理 eSIM」** 快捷开关（`ManageEsimTileService`）。
 3. **TeleService 静态 RRO 覆层 (`MiuiTeleServiceEsimZhOverlay.apk`)**
    - 静态 RRO 挂载于 `/product/overlay/`，补全 MIUI 14 国行 `TeleService` 缺失的 5 条中文词条（如「管理eSIM卡」「去激活」「未激活eSIM卡」）；
@@ -143,7 +143,6 @@ cd miui14-native-esim
 
 ## ⚠️ 注意事项
 
-- `MIUIEsimLPA` 默认启用内置 GSMA RSP2 Root CI1 证书信任（`gsma-ci-prod.pem`），绝大多数主流运营商 SM-DP+ 服务器均可正常下载；若遇到新 CI2 或非标准证书链的 SM-DP+ 服务器可能出现 TLS 校验失败。
 - 本项目仅供学习与技术研究，请自行确保操作符合当地法规及运营商服务条款。
 
 ## License

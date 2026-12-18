@@ -1,6 +1,6 @@
 id=miui14_native_esim
 name=MIUI 14 Native eSIM (cupid + Removable eUICC)
-version=v1.0.2
-versionCode=10002
+version=v1.0.3
+versionCode=10003
 author=bvans
 description=Native MIUI 14 eSIM management and 3rd-party direct install on removable eUICC (SIM2). Zero Xposed hooks, no hardware GPIO override.

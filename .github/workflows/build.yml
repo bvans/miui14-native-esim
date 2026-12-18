@@ -162,7 +162,7 @@ jobs:
           \`${SHA_VALUE}\`
 
           ### Highlights
-          - Official unmodified \`MIUIEsimLPA.apk\` v1.5.7 (\`com.miui.euicc\`)
+          - Official unmodified Xiaomi-signed \`MIUIEsimLPA.apk\` v4.0.2.1 (\`com.miui.euicc\`, Android 13+, OkHttp 3.9.0 — fixes \`2300 / 1010\` HTTP/2 \`PROTOCOL_ERROR\` and SM-DP+ TLS/SVN compatibility)
           - Native **「设置 → 双卡与移动网络 → 管理eSIM卡」** entry via static RRO overlay (works even when SIM1 is absent or after SIM tray hot-swap!)
           - Quick Settings Tile (**「管理 eSIM」**) + Zero-UI Companion Bridge (\`io.github.bvans.miuiesimbridge\`) for \`esimsetup.android.com\`, \`esimsetup.apple.com\`, \`lpa:\`, and \`START_EUICC_ACTIVATION\`
           - Static RRO Chinese localization overlay for MIUI 14 \`TeleService\` Branch-B menus
