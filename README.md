@@ -141,6 +141,30 @@ cd miui14-native-esim
 
 ---
 
+## ⚠️ 已知问题与可选增强 Hook
+
+本仓库本身保持 **100% 零 Xposed/LSPosed Hook**，在 eSTKme G1 等标准卡 + 双卡环境下可开箱即用。但受限于 MIUI 14 原厂系统与部分第三方白牌卡的固件实现，存在以下已知问题：
+
+1. **拔掉卡槽 1、仅在卡槽 2 插 eUICC（单卡模式）时**：
+   - MIUI 14 系统框架 `miui.telephony.EsimManager.isEsimActive()` 存在传参 Bug（把 `portIdx=0` 误传为 `phoneId=0`），导致原厂 **「SIM 卡 2 → 管理eSIM卡」** 子菜单被隐藏；
+   - 本模块 `v1.0.2+` 已在 **「设置 → 双卡与移动网络」** 一级页面提供常驻入口及控制中心快捷开关，可完全绕过使用。
+2. **部分低价白牌可插拔 eUICC 卡导致第三方 App 识别失败 / 卡 2 少了 `e` 图标**：
+   - 这类卡片的 `SELECT ISD-R` 返回 FCI 不完全符合 Android 13 原生 `EuiccSpecVersion`（`0xE0 → 0x82`）解析要求，导致系统 `mDefaultEuiccCardId` 卡在 `-2`（`UNINITIALIZED_CARD_ID`）；
+   - 虽然小米原生 **「管理eSIM」**（走 OMAPI）仍能正常读写套餐，但 **Red Bull MOBILE 等第三方 eSIM App 会提示设备不兼容**，且双卡设置界面 SIM 卡 2 右上角不显示小 `e` 图标。
+3. **热拔插卡托后偶发 EID 未加载**：
+   - 热拔插后 AOSP 不会自动重试读取 EID，建议拔插卡托后执行一次完整冷重启。
+4. **部分运营商 App 仅支持直装、不直接提供二维码**：
+   - 默认会直接进入安装流程。
+
+### 🔗 可选配套 Hook 仓库（解决上述白牌卡、单卡菜单与二维码提取问题）
+
+如果你遇到了上述问题，或希望在第三方 App 一键直装时**先弹窗提取 `LPA:1$...` 激活码和二维码（可选「继续安装」或「仅复制不安装」）**，可以搭配使用我们单独维护的极简可选 Xposed / LSPosed / Vector 模块（作用域仅 `com.android.phone`）：
+
+- **配套仓库地址**：👉 [https://github.com/bvans/miui14-esim-hook](https://github.com/bvans/miui14-esim-hook)
+- **最新版 APK 直链（`v1.1.0`）**：[MiuiEsimCompatHook-v1.1.0.apk](https://github.com/bvans/miui14-esim-hook/releases/download/v1.1.0/MiuiEsimCompatHook-v1.1.0.apk)
+
+---
+
 ## ⚠️ 注意事项
 
 - 本项目仅供学习与技术研究，请自行确保操作符合当地法规及运营商服务条款。
